@@ -1,9 +1,9 @@
 {
-  "id": "youtube.leanback.v4",
-  "vendor": "webosbrew.org",
+  "id": "com.adonay.ambiente",
+  "vendor": "Adonay",
   "type": "web",
   "main": "index.html",
-  "title": "YouTube AdFree",
+  "title": "Adon Ambiente",
   "icon": "icon.png",
   "largeIcon": "largeIcon.png",
   "mediumLargeIcon": "mediumLargeIcon.png",
@@ -30,7 +30,6 @@
   "trustLevel": "netcast",
   "privilegedJail": true,
   "supportQuickStart": true,
-  "dialAppName": "YouTube",
   "disableBackHistoryAPI": true,
   "supportGIP": true,
   "wolwowlan": true

@@ -4,6 +4,29 @@ import TerserPlugin from 'terser-webpack-plugin';
 import pkgJson from './package.json' with { type: 'json' };
 import webpack from 'webpack';
 import { basename } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+
+/**
+ * Adon Ambiente: lê o .env.local (fora do git) para pré-preencher as chaves da
+ * Tuya no pacote. Só para uso pessoal: quem tiver o .ipk tem as chaves.
+ */
+function lerAmbienteLocal() {
+  /** @type {Record<string, string>} */
+  const env = {};
+  if (existsSync('.env.local')) {
+    for (const linha of readFileSync('.env.local', 'utf8').split('\n')) {
+      const m = linha.match(/^\s*([A-Z_]+)\s*=\s*(.*?)\s*$/);
+      if (m && m[1] && m[2] !== undefined) env[m[1]] = m[2].replace(/^["']|["']$/g, '');
+    }
+  }
+  return {
+    regiao: env['TUYA_REGIAO'] || '',
+    accessId: env['TUYA_ACCESS_ID'] || '',
+    accessSecret: env['TUYA_ACCESS_SECRET'] || '',
+    deviceSala: env['TUYA_DEVICE_SALA'] || '',
+    deviceAbajur: env['TUYA_DEVICE_ABAJUR'] || ''
+  };
+}
 
 /**
  * @param input {Buffer<ArrayBufferLike>}
@@ -94,7 +117,8 @@ const makeConfig = (_env, argv) => [
               }
             }
           },
-          { context: 'src', from: 'index.html' }
+          { context: 'src', from: 'index.html' },
+          { from: 'services', to: 'services' }
         ]
       }),
       // babel doesn't transform top-level await.
@@ -107,7 +131,8 @@ const makeConfig = (_env, argv) => [
         }
       }),
       new webpack.DefinePlugin({
-        __YTAF_VERSION__: JSON.stringify(pkgJson.version)
+        __YTAF_VERSION__: JSON.stringify(pkgJson.version),
+        __AMBIENTE__: JSON.stringify(lerAmbienteLocal())
       })
     ]
   }

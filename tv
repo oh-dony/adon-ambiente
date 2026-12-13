@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Atalhos do projeto. Tudo roda dentro do container (Node + pnpm + CLI webOS).
+set -euo pipefail
+cd "$(dirname "$0")"
+
+APP_ID=com.adonay.ambiente
+DEVICE=${DEVICE:-tv}
+mkdir -p .devhome
+run()    { docker compose run --rm cli "$@"; }
+run_it() { docker compose run --rm -it cli "$@"; }
+
+case "${1:-help}" in
+  setup)      docker compose build && run sh -c 'CI=true pnpm install --frozen-lockfile' ;;
+  build)      run pnpm run build ;;
+  test)       run pnpm test ;;
+  package)    run sh -c 'pnpm run build && mkdir -p out && ares-package -n dist -o out' ;;
+  add)        # ./tv add 192.168.0.2
+              [ -n "${2:-}" ] || { echo "uso: ./tv add <ip-da-tv>"; exit 1; }
+              run ares-setup-device -a "$DEVICE" -i "host=$2" -i "port=9922" -i "username=prisoner" ;;
+  key)        run_it ares-novacom --device "$DEVICE" --getkey ;;
+  devices)    run ares-setup-device -l ;;
+  install)    "$0" package
+              run sh -c "ares-install -d $DEVICE out/${APP_ID}_*.ipk && ares-launch -d $DEVICE $APP_ID" ;;
+  launch)     run ares-launch -d "$DEVICE" "$APP_ID" ;;
+  debug)      run_it ares-inspect -d "$DEVICE" --app "$APP_ID" ;;
+  shell)      run_it bash ;;
+  *) cat <<'H'
+uso: ./tv <comando>
+  setup       builda a imagem e instala dependências
+  build       build de produção em dist/
+  test        testes unitários (cores, Tuya, assinatura)
+  package     gera o .ipk em out/
+  add <ip>    cadastra a TV (Developer Mode ligado)
+  key         baixa a chave SSH da TV (pede a passphrase do app Developer Mode)
+  devices     lista TVs cadastradas
+  install     builda, empacota, instala e abre na TV
+  launch      abre o app na TV
+  debug       URL do Web Inspector remoto
+H
+  ;;
+esac

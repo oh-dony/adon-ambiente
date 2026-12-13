@@ -65,6 +65,51 @@ function createConfigCheckbox(key) {
   return elmLabel;
 }
 
+/**
+ * Adon Ambiente: campo de texto ligado a uma chave da configuração.
+ * Na TV, focar o campo e apertar OK abre o teclado virtual do webOS.
+ */
+function createConfigText(key, secret) {
+  const elmLabel = document.createElement('label');
+  elmLabel.className = 'adon-campo';
+  elmLabel.appendChild(document.createTextNode(configGetDesc(key)));
+
+  const elmInput = document.createElement('input');
+  elmInput.type = secret ? 'password' : 'text';
+  elmInput.value = configRead(key);
+  elmInput.setAttribute('autocomplete', 'off');
+  elmInput.setAttribute('spellcheck', 'false');
+  elmInput.addEventListener('change', () => configWrite(key, elmInput.value.trim()));
+  configAddChangeListener(key, (evt) => {
+    if (elmInput.value !== evt.detail.newValue) elmInput.value = evt.detail.newValue;
+  });
+  elmLabel.appendChild(elmInput);
+  return elmLabel;
+}
+
+function createLampSection(elmContainer) {
+  const elmTitle = document.createElement('h2');
+  elmTitle.textContent = 'Lâmpadas (Elgin Smart / Tuya)';
+  elmContainer.appendChild(elmTitle);
+  elmContainer.appendChild(createConfigCheckbox('ambienteAtivo'));
+  elmContainer.appendChild(createConfigText('tuyaRegiao'));
+  elmContainer.appendChild(createConfigText('tuyaAccessId'));
+  elmContainer.appendChild(createConfigText('tuyaAccessSecret', true));
+  elmContainer.appendChild(createConfigText('deviceSala'));
+  elmContainer.appendChild(createConfigText('deviceAbajur'));
+
+  const elmTest = document.createElement('button');
+  elmTest.textContent = 'Testar lâmpadas';
+  elmTest.addEventListener('click', () => {
+    if (window.adonTestarLampadas) window.adonTestarLampadas();
+  });
+  elmContainer.appendChild(elmTest);
+
+  const elmTitle2 = document.createElement('h2');
+  elmTitle2.textContent = 'YouTube';
+  elmContainer.appendChild(elmTitle2);
+}
+
 function createOptionsPanel() {
   const elmContainer = document.createElement('div');
 
@@ -74,7 +119,12 @@ function createOptionsPanel() {
 
   elmContainer.addEventListener(
     'focus',
-    () => console.debug('Options panel focused!'),
+    (evt) => {
+      console.debug('Options panel focused!');
+      if (evt.target !== elmContainer && evt.target.scrollIntoView) {
+        evt.target.scrollIntoView(false);
+      }
+    },
     true
   );
   elmContainer.addEventListener(
@@ -119,8 +169,10 @@ function createOptionsPanel() {
   );
 
   const elmHeading = document.createElement('h1');
-  elmHeading.textContent = 'webOS YouTube Extended';
+  elmHeading.textContent = 'Adon Ambiente';
   elmContainer.appendChild(elmHeading);
+
+  createLampSection(elmContainer);
 
   elmContainer.appendChild(createConfigCheckbox('enableAdBlock'));
   elmContainer.appendChild(createConfigCheckbox('upgradeThumbnails'));
@@ -378,7 +430,7 @@ initHideLogo();
 
 setTimeout(() => {
   showNotification(
-    'Press [GREEN] to open YTAF configuration screen',
+    'Botão [VERDE]: configurar as lâmpadas',
     2000,
     'green'
   );

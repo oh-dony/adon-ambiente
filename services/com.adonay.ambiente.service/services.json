@@ -1,0 +1,10 @@
+{
+  "id": "com.adonay.ambiente.service",
+  "description": "Encaminha a API da Tuya para o app, fora do CORS do YouTube",
+  "services": [
+    {
+      "name": "com.adonay.ambiente.service",
+      "description": "Encaminha a API da Tuya para o app, fora do CORS do YouTube"
+    }
+  ]
+}

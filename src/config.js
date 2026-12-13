@@ -1,7 +1,16 @@
+/* global __AMBIENTE__ */
 const CONFIG_KEY = 'ytaf-configuration';
 
 const configOptions = new Map([
-  ['enableAdBlock', { default: true, desc: 'Enable ad blocking' }],
+  // Adon Ambiente: anúncios ficam ligados por padrão (respeita os termos do YouTube).
+  ['enableAdBlock', { default: false, desc: 'Enable ad blocking' }],
+  // --- Adon Ambiente: lâmpadas (valores iniciais podem vir do .env.local no build) ---
+  ['ambienteAtivo', { default: true, desc: 'Mudar as lâmpadas com a cor do vídeo' }],
+  ['tuyaRegiao', { default: __AMBIENTE__.regiao || 'us', desc: 'Região da Tuya (us, eu, cn, in…)' }],
+  ['tuyaAccessId', { default: __AMBIENTE__.accessId || '', desc: 'Tuya Access ID' }],
+  ['tuyaAccessSecret', { default: __AMBIENTE__.accessSecret || '', desc: 'Tuya Access Secret' }],
+  ['deviceSala', { default: __AMBIENTE__.deviceSala || '', desc: 'Device ID da luz da sala' }],
+  ['deviceAbajur', { default: __AMBIENTE__.deviceAbajur || '', desc: 'Device ID do abajur' }],
   ['upgradeThumbnails', { default: false, desc: 'Upgrade thumbnail quality' }],
   [
     'removeShorts',
@@ -156,7 +165,12 @@ export function configWrite(key, value) {
 
   console.info('Changing key', key, 'from', oldValue, 'to', value);
   localConfig[key] = value;
-  window.localStorage[CONFIG_KEY] = JSON.stringify(localConfig);
+  const completo = {};
+  for (const k of configOptions.keys()) {
+    completo[k] =
+      localConfig[k] !== undefined ? localConfig[k] : defaultConfig[k];
+  }
+  window.localStorage[CONFIG_KEY] = JSON.stringify(completo);
 
   configFrags[key].dispatchEvent(
     new CustomEvent('ytafConfigChange', {
@@ -185,4 +199,32 @@ export function configRemoveChangeListener(key, callback) {
   const frag = configFrags[key];
 
   frag.removeEventListener('ytafConfigChange', callback);
+}
+
+/**
+ * O .env.local vira o padrão do build. Um valor salvo vazio (painel aberto
+ * antes desses campos existirem) escondia esse padrão: preenche de novo.
+ */
+const chavesDoBuild = [
+  'tuyaRegiao',
+  'tuyaAccessId',
+  'tuyaAccessSecret',
+  'deviceSala',
+  'deviceAbajur'
+];
+
+let preencheuDoBuild = false;
+for (const key of chavesDoBuild) {
+  if (!localConfig[key] && defaultConfig[key]) {
+    localConfig[key] = defaultConfig[key];
+    preencheuDoBuild = true;
+  }
+}
+if (preencheuDoBuild) {
+  const completo = {};
+  for (const key of configOptions.keys()) {
+    completo[key] =
+      localConfig[key] !== undefined ? localConfig[key] : defaultConfig[key];
+  }
+  window.localStorage[CONFIG_KEY] = JSON.stringify(completo);
 }

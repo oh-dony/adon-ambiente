@@ -1,0 +1,16 @@
+services:
+  # comandos avulsos (build, testes, ares-*). Rede do host para o ares-* alcançar a TV.
+  cli:
+    build: .
+    image: adon-ambiente-dev
+    user: node
+    network_mode: host
+    working_dir: /app
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+      # guarda config do ares (~/.webos), chave SSH da TV e cache do pnpm
+      - ./.devhome:/home/node
+
+volumes:
+  node_modules:

@@ -76,6 +76,11 @@ const configs = [
   { files: ['src/**/*'], languageOptions: { globals: { ...globals.browser } } },
 
   {
+    files: ['services/**/*.js'],
+    languageOptions: { sourceType: 'commonjs', globals: { ...globals.node } }
+  },
+
+  {
     // Why doesn't ESLint do this by default is beyond me.
     files: ['**/*.c[jt]s'],
     languageOptions: { sourceType: 'commonjs' }

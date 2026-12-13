@@ -7,11 +7,12 @@
   "scripts": {
     "build": "webpack --mode=production",
     "build:dev": "webpack --mode=development",
+    "test": "vitest run",
     "package": "ares-package -n dist",
     "deploy": "node tools/deploy.js",
-    "inspect": "ares-inspect youtube.leanback.v4",
-    "launch": "ares-launch youtube.leanback.v4",
-    "manifest": "node tools/gen-manifest.cjs youtube.leanback.v4.manifest.json",
+    "inspect": "ares-inspect com.adonay.ambiente",
+    "launch": "ares-launch com.adonay.ambiente",
+    "manifest": "node tools/gen-manifest.cjs com.adonay.ambiente.manifest.json",
     "prepare": "husky",
     "test:compat": "es-check",
     "lint:eslint": "eslint --concurrency auto",
@@ -64,6 +65,7 @@
     "terser-webpack-plugin": "^5.4.0",
     "transform-async-modules-webpack-plugin": "^1.1.1",
     "typescript": "^6.0.2",
+    "vitest": "3",
     "webpack": "^5.106.1",
     "webpack-cli": "^7.0.2",
     "which-builtin-type": "^1.2.1"
